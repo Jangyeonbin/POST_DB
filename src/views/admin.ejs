@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/nav.css">
+</head>
+<body>
+    <%- include('partials/nav', { title: title, user: user }) %>
+    <div class="container">
+        <h2>Add New User</h2>
+        <form action="/admin/add" method="POST">
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Username" required>
+            </div>
+            <div class="form-group">
+                <input type="text" name="nickname" placeholder="Nickname" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit">Add User</button>
+        </form>
+
+        <h2>Existing Users</h2>
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Nickname</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(function(user) { %>
+                    <tr>
+                        <td><%= user.id %></td>
+                        <td><%= user.username %></td>
+                        <td><%= user.nickname %></td>
+                        <td>
+                            <form action="/admin/update/<%= user.id %>" method="POST" style="display: inline;">
+                                <input type="text" name="username" value="<%= user.username %>" required>
+                                <input type="text" name="nickname" value="<%= user.nickname %>" required>
+                                <button type="submit">Update</button>
+                            </form>
+                            <a href="/admin/delete/<%= user.id %>" class="delete" onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <% if (totalPages > 1) { %>
+                <% if (currentPage > 1) { %>
+                    <a href="/admin?page=<%= currentPage - 1 %>">Previous</a>
+                <% } %>
+                <% for (let i = 1; i <= totalPages; i++) { %>
+                    <a href="/admin?page=<%= i %>" class="<%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+                <% } %>
+                <% if (currentPage < totalPages) { %>
+                    <a href="/admin?page=<%= currentPage + 1 %>">Next</a>
+                <% } %>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/nav.css">
+</head>
+<style>
+    .todo-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .todo-title-link {
+        text-decoration: none;
+        color: #333;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+    .todo-title-link:hover {
+        color: #007bff;
+    }
+    .todo-count {
+        font-size: 0.9em;
+        color: #777;
+        margin-left: 10px;
+    }
+    .todo-view {
+        flex-grow: 1;
+    }
+    .actions a.delete {
+        background-color: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+    }
+    .search-container {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+    }
+    .search-form {
+        display: flex;
+    }
+    .search-form input[type="text"] {
+        flex-grow: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px 0 0 5px;
+        margin: 0;
+    }
+    .search-form button {
+        padding: 10px 15px;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        border-radius: 0 5px 5px 0;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .search-form button:hover {
+        background-color: #0056b3;
+    }
+</style>
+<body>
+    <%- include('partials/nav', { title: title, user: user }) %>
+    <div class="container">
+
+        <div class="search-container">
+            <form action="/todos" method="GET" class="search-form">
+                <input type="text" name="search" placeholder="제목으로 검색..." 
+                       value="<%= typeof search !== 'undefined' ? search : '' %>">
+                <button type="submit">검색</button>
+            </form>
+        </div>
+
+        <form action="/todos" method="POST" class="add-todo-form">
+            <input type="text" name="title" placeholder="Title" required>
+            <textarea name="content" placeholder="Content" required></textarea>
+            <button type="submit">Add</button>
+        </form>
+
+        <ul class="todo-list">
+            <% if(todos.length > 0) { %>
+                <% todos.forEach(function(todo) { %>
+                    <li>
+                        <div class="todo-view">
+                            <a href="/post/<%= todo.id %>" class="todo-title-link"><%= todo.title %></a>
+                            
+                            <span class="todo-count">(작성자: <%= todo.author_username %> / 조회수: <%= todo.count %>)</span>
+                        </div>
+                        <div class="actions">
+                            <% if (user && (user.id === todo.user_table_id || user.username === 'MasterUser')) { %>
+                                <a href="/post/delete/<%= todo.id %>" class="delete" onclick="return confirm('정말로 삭제하시겠습니까?');">Delete</a>
+                            <% } %>
+                        </div>
+                    </li>
+                <% }); %>
+            <% } else { %>
+                <% if (typeof search !== 'undefined' && search) { %>
+                    <p>'"<%= search %>"'에 대한 검색 결과가 없습니다.</p>
+                <% } else { %>
+                    <p>작성한 게시물이 없습니다. 새 글을 추가해 보세요!</p>
+                <% } %>
+            <% } %>
+        </ul>
+
+        <div class="pagination">
+            <% if (totalPages > 1) { %>
+                <% if (currentPage > 1) { %>
+                    <a href="/todos?page=<%= currentPage - 1 %>&search=<%= typeof search !== 'undefined' ? search : '' %>">Previous</a>
+                <% } %>
+                
+                <% for (let i = 1; i <= totalPages; i++) { %>
+                    <a href="/todos?page=<%= i %>&search=<%= typeof search !== 'undefined' ? search : '' %>" 
+                       class="<%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+                <% } %>
+                
+                <% if (currentPage < totalPages) { %>
+                    <a href="/todos?page=<%= currentPage + 1 %>&search=<%= typeof search !== 'undefined' ? search : '' %>">Next</a>
+                <% } %>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
